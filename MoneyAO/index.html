@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoneyAO - Investimentos Digitais</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom CSS Animations & UI Enhancements -->
+  <style>
+    body {
+      background-color: #0b1329;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+    }
+    .text-glow {
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-24 selection:bg-emerald-500 selection:text-slate-900">
+
+  <!-- ================= HEADER / TOPBAR ================= -->
+  <header id="app-header" class="hidden sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/60 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-2">
+        <div class="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+          <i data-lucide="trending-up" class="h-4 w-4 text-emerald-400"></i>
+        </div>
+        <span class="text-base font-black tracking-wider text-white">MONEY<span class="text-emerald-400">AO</span></span>
+      </div>
+
+      <!-- Quick Balance & Fast Forward -->
+      <div class="flex items-center gap-2">
+        <!-- Yield Distribution Pill (Only for Admin 942691403) -->
+        <button id="header-admin-yield" class="hidden flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 transition-all font-bold text-[10px] active:scale-95">
+          <i data-lucide="clock" class="h-3 w-3 animate-pulse"></i>
+          <span>Creditar Rendimentos (+24h)</span>
+        </button>
+
+        <!-- User Balance Display -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/60 border border-slate-800/80 text-xs font-semibold">
+          <i data-lucide="wallet" class="h-3.5 w-3.5 text-emerald-400"></i>
+          <span id="header-user-balance" class="text-emerald-400 font-mono">0,00 Kz</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- 1. AUTHENTICATION VIEW -->
+    <section id="view-auth" class="min-h-[80vh] flex items-center justify-center">
+      <div class="w-full max-w-md glass-card p-8 rounded-3xl shadow-xl">
+        <div class="text-center mb-8">
+          <div class="inline-flex h-14 w-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 items-center justify-center mb-4">
+            <i data-lucide="shield-check" class="h-8 w-8 text-emerald-400"></i>
+          </div>
+          <h2 class="text-2xl font-black text-white tracking-tight">MONEY<span class="text-emerald-400">AO</span></h2>
+          <p class="text-xs text-slate-400 mt-1">Rentabilize o seu capital em Kwanzas de forma segura e transparente.</p>
+        </div>
+
+        <!-- Tab Buttons (Login vs Signup) -->
+        <div class="flex bg-slate-950/60 p-1 rounded-xl border border-slate-800/60 mb-6 text-xs">
+          <button id="tab-login-btn" class="w-1/2 py-2 rounded-lg font-bold text-white bg-slate-800" onclick="switchAuthTab('login')">Entrar</button>
+          <button id="tab-signup-btn" class="w-1/2 py-2 rounded-lg font-bold text-slate-400" onclick="switchAuthTab('signup')">Criar Conta</button>
+        </div>
+
+        <!-- Alert Box -->
+        <div id="auth-alert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium border"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" onsubmit="handleAuthSubmit(event, 'login')" class="space-y-4">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Número de Telefone</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs text-slate-500 font-mono">+244</span>
+              <input type="tel" id="login-phone" placeholder="9XXXXXXXX" required class="w-full pl-14 pr-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white font-mono text-xs outline-none transition-all" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Palavra-passe</label>
+            <input type="password" id="login-password" placeholder="••••••••" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white text-xs outline-none transition-all" />
+          </div>
+          <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] transition-all rounded-xl text-slate-950 font-extrabold text-xs tracking-wider uppercase mt-4">Aceder à Carteira</button>
+        </form>
+
+        <!-- SIGNUP FORM (Hidden by default) -->
+        <form id="form-signup" onsubmit="handleAuthSubmit(event, 'signup')" class="hidden space-y-4">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Nome Completo</label>
+            <input type="text" id="signup-name" placeholder="Ex: António Francisco" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white text-xs outline-none transition-all" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Número de Telefone</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs text-slate-500 font-mono">+244</span>
+              <input type="tel" id="signup-phone" placeholder="9XXXXXXXX" required class="w-full pl-14 pr-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white font-mono text-xs outline-none transition-all" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Palavra-passe (Mín. 5 caracteres)</label>
+            <input type="password" id="signup-password" placeholder="Defina uma senha" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white text-xs outline-none transition-all" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Código de Convite (Opcional)</label>
+            <input type="text" id="signup-invite" placeholder="Ex: ADM100" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white font-mono text-xs uppercase outline-none transition-all" />
+          </div>
+          <button type="submit" class="w-full py-3 bg-emerald-400 hover:bg-emerald-500 active:scale-[0.98] transition-all rounded-xl text-slate-950 font-extrabold text-xs tracking-wider uppercase mt-4">Criar Minha Conta</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      <!-- Balance Card -->
+      <div class="relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800/80 shadow-lg">
+        <div class="absolute -top-12 -right-12 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Saldo Disponível</span>
+            <h1 id="dash-balance" class="text-3xl font-black text-emerald-400 font-mono tracking-tight text-glow mt-1">0,00 Kz</h1>
+            <p class="text-[10px] text-slate-400 mt-1">Fundo garantido pelo Banco Central e custodiado em Angola.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeTab('deposits')" class="flex-1 md:flex-none py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition-all text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="plus-circle" class="h-4 w-4"></i> Depositar
+            </button>
+            <button onclick="changeTab('withdrawals')" class="flex-1 md:flex-none py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-slate-600 active:scale-95 transition-all text-white font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="arrow-up-right" class="h-4 w-4 text-rose-400"></i> Levantar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Plans count -->
+        <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+          <div class="h-10 w-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+            <i data-lucide="activity" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Planos Ativos</span>
+            <span id="dash-active-plans-count" class="text-base font-extrabold text-white">0 Planos Ativos</span>
+          </div>
+        </div>
+        <!-- Network Commissions -->
+        <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+          <div class="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <i data-lucide="users" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Bónus de Convite</span>
+            <span id="dash-network-gains" class="text-base font-extrabold text-amber-400 font-mono">0,00 Kz</span>
+          </div>
+        </div>
+        <!-- Yield Rate -->
+        <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+          <div class="h-10 w-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+            <i data-lucide="trending-up" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Último Rendimento</span>
+            <span id="dash-last-yield" class="text-base font-extrabold text-white font-mono">0,00 Kz</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Banners -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-500/10 to-emerald-600/5 border border-emerald-500/20 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-sm text-white">Rendimento Diário Garantido</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-[300px]">Ative planos de investimento a partir de 8.000 Kz e receba lucros creditados a cada 24 horas.</p>
+          </div>
+          <button onclick="changeTab('plans')" class="shrink-0 h-10 w-10 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition-all text-slate-950 flex items-center justify-center">
+            <i data-lucide="arrow-right" class="h-5 w-5"></i>
+          </button>
+        </div>
+        <!-- Yield distribution pill (Admin view on Dashboard) -->
+        <div id="dash-admin-trigger-card" class="hidden p-6 rounded-2xl bg-gradient-to-r from-amber-500/10 to-amber-600/5 border border-amber-500/20 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-sm text-amber-400">Controles de Administrador</h3>
+            <p class="text-xs text-slate-400 mt-1">Forçar avanço de tempo para simular rendimentos diários instantaneamente.</p>
+          </div>
+          <button id="dash-admin-yield-btn" class="shrink-0 py-2.5 px-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 text-xs font-bold transition-all active:scale-95 flex items-center gap-1">
+            <i data-lucide="clock" class="h-4 w-4 animate-pulse"></i> Creditar (+24h)
+          </button>
+        </div>
+      </div>
+
+      <!-- Transactions and Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- SVG bar chart simulation -->
+        <div class="glass-card p-6 rounded-2xl lg:col-span-1">
+          <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-4 flex items-center gap-1.5">
+            <i data-lucide="bar-chart-3" class="h-4 w-4 text-emerald-400"></i> Desempenho Operacional
+          </h3>
+          <div class="h-44 flex items-end justify-between gap-2 pt-4">
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-slate-800 rounded-t-md relative group h-12 hover:bg-slate-750 transition-all">
+                <div class="absolute inset-x-0 bottom-0 bg-emerald-500 rounded-t-md" style="height: 40%"></div>
+              </div>
+              <span class="text-[9px] text-slate-500 font-semibold font-mono">Seg</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-slate-800 rounded-t-md relative group h-24 hover:bg-slate-750 transition-all">
+                <div class="absolute inset-x-0 bottom-0 bg-emerald-500 rounded-t-md" style="height: 65%"></div>
+              </div>
+              <span class="text-[9px] text-slate-500 font-semibold font-mono">Ter</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-slate-800 rounded-t-md relative group h-20 hover:bg-slate-750 transition-all">
+                <div class="absolute inset-x-0 bottom-0 bg-emerald-500 rounded-t-md" style="height: 55%"></div>
+              </div>
+              <span class="text-[9px] text-slate-500 font-semibold font-mono">Qua</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-slate-800 rounded-t-md relative group h-32 hover:bg-slate-750 transition-all">
+                <div class="absolute inset-x-0 bottom-0 bg-emerald-400 rounded-t-md" style="height: 85%"></div>
+              </div>
+              <span class="text-[9px] text-slate-500 font-semibold font-mono">Qui</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-slate-800 rounded-t-md relative group h-40 hover:bg-slate-750 transition-all">
+                <div class="absolute inset-x-0 bottom-0 bg-emerald-500 rounded-t-md" style="height: 100%"></div>
+              </div>
+              <span class="text-[9px] text-slate-400 font-black font-mono">Hoje</span>
+            </div>
+          </div>
+          <div class="border-t border-slate-800/80 mt-4 pt-3 flex justify-between text-[10px] text-slate-400">
+            <span>Rendimento Médio Diário:</span>
+            <span class="font-bold text-white font-mono">~10,2%</span>
+          </div>
+        </div>
+
+        <!-- Transactions history -->
+        <div class="glass-card p-6 rounded-2xl lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+              <i data-lucide="history" class="h-4 w-4 text-emerald-400"></i> Extrato de Transações
+            </h3>
+            <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full font-bold">Histórico Completo</span>
+          </div>
+          <div class="overflow-y-auto max-h-[220px] scrollbar-hide space-y-3" id="dash-transactions-container">
+            <!-- Dynamically populated in app.js -->
+            <div class="text-center py-6 text-xs text-slate-500">Sem transações registadas.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PLANS VIEW -->
+    <section id="view-plans" class="hidden space-y-6">
+      <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80">
+        <h2 class="text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="trending-up" class="text-emerald-400 h-5 w-5"></i> Planos de Investimento AO
+        </h2>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+          Selecione o seu plano e ative canais automáticos de rendimento passivo. Cada plano rende juros creditados a cada 24 horas na sua carteira. Pode manter até <strong class="text-emerald-400">5 planos ativos de cada categoria</strong> em simultâneo.
+        </p>
+      </div>
+
+      <!-- Alert / Success Messages -->
+      <div id="plans-purchase-alert" class="hidden p-4 rounded-xl text-sm font-medium border"></div>
+
+      <!-- Plans Grid -->
+      <div id="plans-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Dynamically populated in app.js -->
+      </div>
+    </section>
+
+    <!-- 4. DEPOSITS VIEW -->
+    <section id="view-deposits" class="hidden space-y-6">
+      <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80">
+        <h2 class="text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="plus-circle" class="text-emerald-400 h-5 w-5"></i> Depositar Fundos (Recarga)
+        </h2>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+          Efetue o seu depósito através de uma das nossas contas bancárias listadas abaixo. Após efetuar a transferência bancária de qualquer banco de Angola, envie o comprovativo eletrónico para aprovação imediata.
+        </p>
+      </div>
+
+      <!-- Deposits Box -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Input Form and details -->
+        <div class="glass-card p-6 rounded-2xl lg:col-span-2 space-y-6">
+          <div id="deposits-alert" class="hidden p-3 rounded-xl text-xs font-medium border mb-4"></div>
+
+          <form id="form-deposit" onsubmit="handleDepositSubmit(event)" class="space-y-4">
+            <!-- Select Bank -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Banco de Destino</label>
+              <select id="deposit-bank-select" onchange="updateBankDetails()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 text-white text-xs outline-none focus:border-emerald-500/50">
+                <option value="BAI">Banco BAI</option>
+                <option value="Standard Bank">Standard Bank</option>
+                <option value="BFA">Banco BFA</option>
+                <option value="BIC">Banco BIC</option>
+              </select>
+            </div>
+
+            <!-- Bank Display box -->
+            <div class="p-4 rounded-xl bg-slate-950/40 border border-slate-800/80 space-y-3">
+              <div class="flex justify-between text-xs border-b border-slate-800/40 pb-2">
+                <span class="text-slate-500">Titular da Conta:</span>
+                <span id="deposit-bank-holder" class="font-bold text-white uppercase text-[11px] text-right">ANTÓNIO ARMANDO FERNANDO FRANCISCO</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="text-[9px] text-slate-500 uppercase font-semibold">IBAN Bancário</span>
+                <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-lg border border-slate-900">
+                  <span id="deposit-bank-iban" class="font-mono text-emerald-400 font-bold text-xs tracking-wider">AO06004000003318817710129</span>
+                  <button type="button" onclick="copyIbanText()" class="text-slate-400 hover:text-white transition-all">
+                    <i data-lucide="copy" class="h-4 w-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Amount input -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Montante a Enviar (Kz)</label>
+              <div class="relative">
+                <input type="number" id="deposit-amount" placeholder="Mínimo de 8.000" min="8000" required class="w-full pl-3 pr-12 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white font-mono text-xs outline-none transition-all" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-500 font-bold">Kz</span>
+              </div>
+            </div>
+
+            <!-- Transaction Reference -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">ID da Transação / Referência</label>
+              <input type="text" id="deposit-reference" placeholder="Ex: REF10928374" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white font-mono text-xs outline-none transition-all" />
+            </div>
+
+            <!-- Proof Upload -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Carregar Comprovativo Eletrónico</label>
+              <div class="border border-dashed border-slate-800 rounded-xl p-4 bg-slate-950/20 hover:bg-slate-950/40 transition-all flex flex-col items-center justify-center gap-2 text-center cursor-pointer relative">
+                <input type="file" id="deposit-proof-file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="updateProofFileName(this)" />
+                <i data-lucide="upload-cloud" class="h-8 w-8 text-slate-500"></i>
+                <span id="deposit-file-label" class="text-xs text-slate-400">Arraste ou clique para selecionar imagem do comprovativo</span>
+                <span class="text-[9px] text-slate-500">Formatos aceites: JPG, PNG. Tamanho máx: 5MB</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition-all rounded-xl text-slate-950 font-extrabold text-xs tracking-wider uppercase">Submeter Depósito</button>
+          </form>
+        </div>
+
+        <!-- FAQ Sidebar / Notices -->
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+            <i data-lucide="alert-triangle" class="h-4 w-4 text-emerald-400"></i> Instruções Importantes
+          </h3>
+          <ul class="space-y-3 text-xs text-slate-400 list-disc pl-4 leading-normal">
+            <li>O montante mínimo de depósito é de <strong class="text-white">8.000 Kz</strong>.</li>
+            <li>Certifique-se de que o comprovativo enviado é legítimo e em formato eletrónico.</li>
+            <li>Nossa equipa de auditoria valida os depósitos no prazo de <strong class="text-white">30 minutos a 2 horas</strong>.</li>
+            <li>Comprovativos falsos ou reutilizados resultarão na <strong class="text-rose-500">suspensão permanente</strong> da conta.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WITHDRAWALS VIEW -->
+    <section id="view-withdrawals" class="hidden space-y-6">
+      <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80">
+        <h2 class="text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="arrow-up-right" class="text-rose-400 h-5 w-5"></i> Levantar Rendimentos
+        </h2>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+          Efetue o levantamento dos seus rendimentos e comissões diretamente para a sua conta bancária em Angola. O prazo de processamento bancário padrão é de 1 a 12 horas.
+        </p>
+      </div>
+
+      <!-- Withdrawals Box -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Form -->
+        <div class="glass-card p-6 rounded-2xl lg:col-span-2 space-y-6">
+          <div id="withdraw-alert" class="hidden p-3 rounded-xl text-xs font-medium border mb-4"></div>
+
+          <form id="form-withdrawal" onsubmit="handleWithdrawalSubmit(event)" class="space-y-4">
+            <!-- Select Bank -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Banco de Destino</label>
+              <select id="withdraw-bank" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 text-white text-xs outline-none focus:border-emerald-500/50">
+                <option value="BAI">Banco BAI</option>
+                <option value="Standard Bank">Standard Bank</option>
+                <option value="BFA">Banco BFA</option>
+                <option value="BIC">Banco BIC</option>
+              </select>
+            </div>
+
+            <!-- Owner name -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Titular da Conta Bancária</label>
+              <input type="text" id="withdraw-holder" placeholder="Nome completo do beneficiário" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white text-xs outline-none transition-all" />
+            </div>
+
+            <!-- IBAN -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Código IBAN do Beneficiário</label>
+              <input type="text" id="withdraw-iban" placeholder="AO06XXXXXXXXXXXXXXXXXXXXX" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white font-mono text-xs outline-none transition-all" />
+            </div>
+
+            <!-- Amount input -->
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Montante do Saque (Kz)</label>
+              <div class="relative">
+                <input type="number" id="withdraw-amount" placeholder="Mínimo de 5.000" min="5000" required class="w-full pl-3 pr-12 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-emerald-500/50 text-white font-mono text-xs outline-none transition-all" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-500 font-bold">Kz</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-rose-500 hover:bg-rose-600 active:scale-95 transition-all rounded-xl text-slate-950 font-extrabold text-xs tracking-wider uppercase">Requerer Levantamento</button>
+          </form>
+        </div>
+
+        <!-- Sidebar notes -->
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+            <i data-lucide="info" class="h-4 w-4 text-rose-400"></i> Condições de Levantamento
+          </h3>
+          <ul class="space-y-3 text-xs text-slate-400 list-disc pl-4 leading-normal">
+            <li>O limite mínimo para saque é de <strong class="text-white">5.000 Kz</strong>.</li>
+            <li>O dinheiro é depositado na sua conta bancária no prazo máximo de <strong class="text-white">1 a 12 horas</strong> após aprovação.</li>
+            <li>Certifique-se de que os dados e IBAN fornecidos estão perfeitamente corretos.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. AFFILIATES VIEW -->
+    <section id="view-affiliates" class="hidden space-y-6">
+      <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80">
+        <h2 class="text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="users" class="text-amber-400 h-5 w-5"></i> Rede de Afiliados
+        </h2>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+          Convide os seus amigos para a MoneyAO e ganhe bónus de recomendação direta e residual continuamente em múltiplos níveis de profundidade!
+        </p>
+      </div>
+
+      <!-- Referral link copier -->
+      <div class="glass-card p-6 rounded-2xl space-y-4">
+        <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider">O Seu Código e Link de Convite</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Code -->
+          <div>
+            <span class="block text-[9px] text-slate-500 uppercase font-bold mb-1">Código de Afiliado</span>
+            <div class="flex items-center justify-between bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-900">
+              <span id="affiliate-code-text" class="font-mono font-black text-emerald-400 text-sm">LOADING</span>
+              <button onclick="copyAffCode()" class="text-slate-400 hover:text-white transition-all">
+                <i data-lucide="copy" class="h-4.5 w-4.5"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Link -->
+          <div>
+            <span class="block text-[9px] text-slate-500 uppercase font-bold mb-1">Link de Indicação</span>
+            <div class="flex items-center justify-between bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-900">
+              <span id="affiliate-link-text" class="font-mono text-xs text-slate-400 overflow-hidden text-ellipsis whitespace-nowrap mr-3">loading link</span>
+              <button onclick="copyAffLink()" class="text-slate-400 hover:text-white transition-all shrink-0">
+                <i data-lucide="copy" class="h-4.5 w-4.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Levels / System breakdown -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card p-5 rounded-2xl text-center space-y-2">
+          <div class="inline-flex h-9 w-9 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 items-center justify-center rounded-lg font-bold text-xs">10%</div>
+          <h4 class="font-bold text-xs text-white">Nível 1 (Diretos)</h4>
+          <p class="text-[10px] text-slate-400">Ganha 10% sobre todos os depósitos efetuados pelos seus convidados diretos.</p>
+        </div>
+        <div class="glass-card p-5 rounded-2xl text-center space-y-2">
+          <div class="inline-flex h-9 w-9 bg-amber-500/10 border border-amber-500/20 text-amber-400 items-center justify-center rounded-lg font-bold text-xs">5%</div>
+          <h4 class="font-bold text-xs text-white">Nível 2 (Rede)</h4>
+          <p class="text-[10px] text-slate-400">Ganha 5% sobre os depósitos das pessoas convidadas pelos seus afiliados diretos.</p>
+        </div>
+        <div class="glass-card p-5 rounded-2xl text-center space-y-2">
+          <div class="inline-flex h-9 w-9 bg-blue-500/10 border border-blue-500/20 text-blue-400 items-center justify-center rounded-lg font-bold text-xs">2%</div>
+          <h4 class="font-bold text-xs text-white">Nível 3 (Rede)</h4>
+          <p class="text-[10px] text-slate-400">Ganha 2% sobre os depósitos dos convidados de terceiro nível da sua rede.</p>
+        </div>
+      </div>
+
+      <!-- Network lists and metrics -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Team summary -->
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider">A sua Equipa</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center py-2 border-b border-slate-800/40 text-xs">
+              <span class="text-slate-400">Total Indicados:</span>
+              <span id="aff-total-members" class="font-bold text-white font-mono">0</span>
+            </div>
+            <div class="flex justify-between items-center py-2 border-b border-slate-800/40 text-xs">
+              <span class="text-slate-400">Volume Total Rede:</span>
+              <span id="aff-total-commissions" class="font-bold text-amber-400 font-mono">0,00 Kz</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Referrals list -->
+        <div class="glass-card p-6 rounded-2xl lg:col-span-2 space-y-4">
+          <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider">Membros Recomendados</h3>
+          <div class="overflow-y-auto max-h-[220px] scrollbar-hide space-y-3" id="aff-referrals-list">
+            <!-- Dynamically populated in app.js -->
+            <div class="text-center py-6 text-xs text-slate-500">Sem registos na rede.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PROFILE & GIFT VIEW -->
+    <section id="view-profile" class="hidden space-y-6">
+      <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 id="profile-user-name" class="text-base font-extrabold text-white uppercase tracking-wider">Utilizador MoneyAO</h2>
+          <p id="profile-user-phone" class="text-xs text-emerald-400 mt-1 font-mono">+244 9XXXXXXXX</p>
+        </div>
+        <button onclick="handleLogout()" class="py-2 px-4 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-xs font-bold border border-slate-700 hover:border-rose-500/30 transition-all flex items-center gap-1.5 active:scale-95">
+          <i data-lucide="log-out" class="h-4 w-4"></i> Terminar Sessão
+        </button>
+      </div>
+
+      <!-- Gift code card and support links -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Gift Code Box -->
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <h3 class="text-xs font-bold uppercase text-amber-400 tracking-wider flex items-center gap-1.5">
+            <i data-lucide="gift" class="h-4 w-4"></i> Resgatar Código de Presente (Gift Code)
+          </h3>
+          <p class="text-xs text-slate-400 leading-normal">
+            Recebeu um bónus exclusivo em Kwanzas? Insira o código abaixo para receber os créditos instantâneos na sua carteira.
+          </p>
+          <div id="gift-alert" class="hidden p-3 rounded-xl text-xs font-medium border mb-2"></div>
+          <div class="flex gap-2">
+            <input type="text" id="gift-input-code" placeholder="Ex: MONEYAO2026" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950/50 border border-slate-800 focus:border-amber-500/50 text-white font-mono text-xs outline-none transition-all uppercase" />
+            <button onclick="claimGiftCode()" class="py-2.5 px-5 bg-amber-500 hover:bg-amber-600 active:scale-95 transition-all rounded-xl text-slate-950 font-extrabold text-xs tracking-wider uppercase shrink-0">Resgatar</button>
+          </div>
+        </div>
+
+        <!-- Download APK & Support box -->
+        <div class="glass-card p-6 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider flex items-center gap-1.5">
+              <i data-lucide="download" class="h-4 w-4"></i> Aplicativo Oficial Android
+            </h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-normal">
+              Descarregue o aplicativo oficial em formato APK para aceder com facilidade e receber notificações de rendimentos diários em tempo real no seu telemóvel.
+            </p>
+          </div>
+          <button onclick="downloadApk()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 font-bold text-xs text-slate-950 flex items-center justify-center gap-2 transition-all active:scale-95">
+            <i data-lucide="smartphone" class="h-4.5 w-4.5"></i> Descarregar Aplicativo (.APK)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ADMIN AUDIT PANEL (Only Phone 942691403) -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="p-6 rounded-3xl bg-red-950/20 border border-red-500/20">
+        <h1 class="text-lg font-black text-red-400 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="shield-check" class="h-5.5 w-5.5"></i> Painel de Auditoria & Administração
+        </h1>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+          Área de moderação em tempo real. Aprove depósitos legitimados por transferências, realize o envio de levantamentos e crie códigos promocionais.
+        </p>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass-card p-4 rounded-xl text-center">
+          <span class="block text-[9px] uppercase font-bold text-slate-500">Utilizadores</span>
+          <span id="adm-metric-users" class="text-lg font-black font-mono text-white">0</span>
+        </div>
+        <div class="glass-card p-4 rounded-xl text-center">
+          <span class="block text-[9px] uppercase font-bold text-slate-500">Total Depósitos</span>
+          <span id="adm-metric-deposits" class="text-lg font-black font-mono text-emerald-400">0,00 Kz</span>
+        </div>
+        <div class="glass-card p-4 rounded-xl text-center">
+          <span class="block text-[9px] uppercase font-bold text-slate-500">Total Levantamentos</span>
+          <span id="adm-metric-withdrawals" class="text-lg font-black font-mono text-rose-400">0,00 Kz</span>
+        </div>
+        <div class="glass-card p-4 rounded-xl text-center">
+          <span class="block text-[9px] uppercase font-bold text-slate-500">Rendimentos Pagos</span>
+          <span id="adm-metric-yields" class="text-lg font-black font-mono text-blue-400">0,00 Kz</span>
+        </div>
+      </div>
+
+      <!-- Pendings audit sections -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Deposits validation -->
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <h3 class="text-xs font-bold uppercase text-emerald-400 tracking-wider flex items-center gap-1.5">
+            <i data-lucide="clock" class="h-4 w-4"></i> Auditar Depósitos Pendentes
+          </h3>
+          <div id="adm-deposits-list" class="space-y-3 overflow-y-auto max-h-[300px] scrollbar-hide">
+            <!-- Dynamically populated -->
+            <p class="text-center py-6 text-xs text-slate-500">Sem depósitos pendentes.</p>
+          </div>
+        </div>
+
+        <!-- Withdrawals validation -->
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <h3 class="text-xs font-bold uppercase text-rose-400 tracking-wider flex items-center gap-1.5">
+            <i data-lucide="clock" class="h-4 w-4"></i> Auditar Saques Pendentes
+          </h3>
+          <div id="adm-withdrawals-list" class="space-y-3 overflow-y-auto max-h-[300px] scrollbar-hide">
+            <!-- Dynamically populated -->
+            <p class="text-center py-6 text-xs text-slate-500">Sem saques pendentes.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gift Codes Generator -->
+      <div class="glass-card p-6 rounded-2xl space-y-4">
+        <h3 class="text-xs font-bold uppercase text-amber-400 tracking-wider">Criar Novo Código de Presente (Gift Code)</h3>
+        <div id="adm-gift-alert" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+        <form id="form-adm-create-gift" onsubmit="handleCreateGiftCode(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Código</label>
+            <input type="text" id="adm-gift-code" placeholder="Ex: BONUS20" required class="w-full px-3 py-2 rounded-lg bg-slate-950/50 border border-slate-800 text-white font-mono text-xs outline-none uppercase focus:border-amber-500/50" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Valor (Kz)</label>
+            <input type="number" id="adm-gift-amount" placeholder="Ex: 5000" required class="w-full px-3 py-2 rounded-lg bg-slate-950/50 border border-slate-800 text-white font-mono text-xs outline-none focus:border-amber-500/50" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Limite Resgates</label>
+            <input type="number" id="adm-gift-limit" placeholder="Ex: 50" required class="w-full px-3 py-2 rounded-lg bg-slate-950/50 border border-slate-800 text-white font-mono text-xs outline-none focus:border-amber-500/50" />
+          </div>
+          <button type="submit" class="py-2.5 px-4 bg-amber-500 hover:bg-amber-600 active:scale-95 transition-all text-slate-950 font-bold text-xs uppercase rounded-lg">Gerar Código</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= BOTTOM NAV NAVIGATION ================= -->
+  <nav id="app-navigation" class="hidden fixed bottom-0 inset-x-0 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 py-2.5 z-40">
+    <div class="max-w-xl mx-auto flex items-center justify-around px-2 text-center">
+      
+      <!-- Tab 1: Dashboard -->
+      <button id="nav-dashboard" onclick="changeTab('dashboard')" class="flex flex-col items-center gap-1 flex-1 py-1 text-emerald-400 transition-all">
+        <i data-lucide="home" class="h-5 w-5"></i>
+        <span class="text-[9px] font-bold">Painel</span>
+      </button>
+
+      <!-- Tab 2: Plans -->
+      <button id="nav-plans" onclick="changeTab('plans')" class="flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 hover:text-white transition-all">
+        <i data-lucide="trending-up" class="h-5 w-5"></i>
+        <span class="text-[9px] font-bold">Planos AO</span>
+      </button>
+
+      <!-- Tab 3: Affiliates -->
+      <button id="nav-affiliates" onclick="changeTab('affiliates')" class="flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 hover:text-white transition-all">
+        <i data-lucide="users" class="h-5 w-5"></i>
+        <span class="text-[9px] font-bold">Rede</span>
+      </button>
+
+      <!-- Tab 4: Profile/Bónus -->
+      <button id="nav-profile" onclick="changeTab('profile')" class="flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 hover:text-white transition-all">
+        <i data-lucide="gift" class="h-5 w-5"></i>
+        <span class="text-[9px] font-bold">Bónus</span>
+      </button>
+
+      <!-- Tab 5: Admin (Only visible if phone === 942691403) -->
+      <button id="nav-admin" onclick="changeTab('admin')" class="hidden flex flex-col items-center gap-1 flex-1 py-1 text-red-500/80 hover:text-red-400 transition-all">
+        <i data-lucide="shield-alert" class="h-5 w-5"></i>
+        <span class="text-[9px] font-black uppercase">Painel ADM</span>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- Script Modules -->
+  <script src="./database.js"></script>
+  <script src="./auth.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
